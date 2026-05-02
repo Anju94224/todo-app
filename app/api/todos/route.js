@@ -1,13 +1,14 @@
 import connectDB from '@/lib/mongodb';
 import mongoose from 'mongoose';
 
-const TodoSchema = new mongoose.Schema({
-  text: { type: String, required: true },
+const todoSchema = new mongoose.Schema({
+  text: String,
   completed: { type: Boolean, default: false },
-  createdAt: { type: Date, default: Date.now }
+  dueDate: { type: Date, default: null },
+  createdAt: { type: Date, default: Date.now },
 });
 
-const Todo = mongoose.models.Todo || mongoose.model('Todo', TodoSchema);
+const Todo = mongoose.models.Todo || mongoose.model('Todo', todoSchema);
 
 export async function GET() {
   await connectDB();
@@ -17,8 +18,11 @@ export async function GET() {
 
 export async function POST(request) {
   await connectDB();
-  const { text } = await request.json();
-  const todo = new Todo({ text });
+  const { text, dueDate } = await request.json();
+  const todo = new Todo({ 
+    text,
+    dueDate: dueDate || null,
+  });
   await todo.save();
   return Response.json(todo);
 }
